@@ -1,0 +1,22 @@
+name: sprint17-env
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.9
+  - pip
+  - pip:
+      - pandas==1.2.4
+      - numpy==1.21.2
+      - scikit-learn==0.24.1
+      - matplotlib==3.3.4
+      - seaborn==0.11.1
+      - nltk==3.6.1
+      - spacy==3.2.0
+      - lightgbm==3.3.1
+      - tqdm==4.67.1
+      - joblib==1.5.0
+      - scipy==1.10.1
+      - Pillow==8.4.0
+      - python-dateutil==2.9.0.post0
+      - pytz==2025.2
