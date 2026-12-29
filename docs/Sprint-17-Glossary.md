@@ -19,9 +19,11 @@
 | **Vectorization** | Converting cleaned text into numerical feature vectors that a model can use. |
 | **Sparse matrix** | Efficient storage for vectors that are mostly zeros (typical for text data). |
 | **Official train/test split** | The split already present in the `ds_part` column. The file values are `train` and `test`. Must be used; do not re-split randomly. |
-| **GridSearchCV** | scikit-learn tool that exhaustively tries combinations of hyperparameters and selects the best via cross-validation. Required for Logistic Regression and LightGBM in this project. |
+| **GridSearchCV** | scikit-learn tool that exhaustively tries combinations of hyperparameters and selects the best via cross-validation. Required for Logistic Regression and LightGBM in this project. Grid search uses `random_state=42`. |
+| **random_state** | Seed used for every step with randomness in this project, including grid search and LightGBM. The value is 42. |
 | **Logistic Regression** | Linear model for binary classification. Must be tuned with a small hyperparameter grid. |
-| **LightGBM** | Gradient-boosting library used in place of scikit-learn Gradient Boosting. Must be tuned with a 3-fold grid over `n_estimators`, `learning_rate`, and `num_leaves`. |
+| **LightGBM** | Gradient-boosting library used in place of scikit-learn Gradient Boosting. Must be tuned with a 3-fold grid over `n_estimators`, `learning_rate`, and `num_leaves`. LightGBM uses `random_state=42`. |
+| **joblib** | Library used to save the three fitted models under `models/`. |
 | **Accuracy** | Fraction of predictions that are correct. |
 | **Precision** | Of the predicted labels for a class, how many were truly that class. For the pass mark, the class of interest is the negative class. |
 | **Recall** | Of the true labels for a class, how many the model found. For the pass mark, the class of interest is the negative class. |
