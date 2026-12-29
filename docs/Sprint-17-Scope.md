@@ -2,43 +2,46 @@
 
 **Project**: Film Junky Union — automatic detection of negative movie reviews  
 **Audience**: Beginner (course project)  
-**Approach**: Notebook-style classical ML pipeline (scikit-learn). At least 3 models. F1 ≥ 0.85 required on the official test set.  
+**Approach**: Notebook-style classical ML pipeline. At least 3 models. F1 ≥ 0.85 required on the official test set for the negative class (`sp` = `neg`, `pos` = 0).  
 **Date**: 2026-12-28 (revised)
 
 ---
 
 ## Objective
-Build a complete, reproducible machine-learning solution that classifies IMDB movie reviews as positive or negative. The primary goal is reliable automatic detection of negative reviews for the Film Junky Union community. The solution must achieve an F1 score of at least 0.85 on the official test set and follow the numbered course instructions.
+Build a complete, reproducible machine-learning solution that classifies IMDB movie reviews as positive or negative. The primary goal is reliable automatic detection of negative reviews for the Film Junky Union community. The solution must achieve an F1 score of at least 0.85 on the official test set for the negative class (`sp` = `neg`, `pos` = 0) and follow the numbered course instructions.
+
+## Deliverable
+One notebook, started from scratch: `sprint17_sentiment.ipynb` at the repository root. It loads `datasets/imdb_reviews.tsv`.
 
 ## Order of Work
 The notebook must follow this sequence:
 
-1. Load data. Check shape, call `info()`, display sample rows, and compute descriptive statistics for all numerical columns.
-2. Data preprocessing. Convert data types where needed, remove duplicate rows and null values, and report the counts removed. Do not impute missing values. Perform outlier detection on numerical columns using the following methods and report findings only (no removal or modification of outliers):
+1. Load data from `datasets/imdb_reviews.tsv`. Check shape, call `info()`, display sample rows, and compute descriptive statistics for all numerical columns.
+2. Data preprocessing. Convert data types where needed. Remove only identical full rows, and report the count. Keep the two rows with missing `average_rating` and `votes`. Report that missing metadata. Do not drop those rows, and do not impute missing values. Perform outlier detection on numerical columns using the following methods and report findings only (no removal or modification of outliers):
    - Box plots for `average_rating` and `rating`.
    - Percentile method (1st and 99th percentiles) for `start_year`.
    - Percentile method (1st and 99th percentiles) for `votes` and for review length (character count).
    - IQR method for `runtime_minutes` (after conversion to numeric).
    Report the number of outliers found for each column and include a short description of the extreme values.
-3. Exploratory data analysis. Complete the five checks listed under EDA Objectives and write a conclusion for each.
-4. Data preprocessing for models. Apply the explicit text preprocessing steps defined below to the `review` column.
-5. Model training. Train the three models with the hyperparameter grids specified below.
-6. Model evaluation. Evaluate all three models on the official test set and report accuracy, precision, recall, F1, and confusion matrix for each.
-7. Custom reviews. Write a small set of custom reviews and classify them with all three trained models.
+3. Exploratory data analysis. Complete the five checks listed under EDA Objectives and write a conclusion for each. EDA uses metadata.
+4. Data preprocessing for models. Apply the explicit text preprocessing steps defined below to the `review` column. Download NLTK's English stopword list once in the notebook.
+5. Model training. Train the three models with the hyperparameter grids specified below. The classifier uses review text only.
+6. Model evaluation. Evaluate all three models on the official test set and report accuracy, precision, recall, F1, and confusion matrix for each. F1 is judged on the negative class (`sp` = `neg`, `pos` = 0).
+7. Custom reviews. Write six custom reviews — two clearly positive, two clearly negative, and two mixed — and classify them with all three trained models.
 8. Evaluation of custom reviews. Compare the predictions on the custom reviews against the official test-set results and report findings.
-9. Conclusions. State the final findings, including which model achieved the highest F1 and any observations about split integrity or model behavior.
+9. Conclusions. State the final findings, including which model achieved the highest F1 on the negative class and any observations about split integrity or model behavior.
 
 ## In Scope
-- Load the provided `imdb_reviews.tsv` and use the official `ds_part` train/test split without modification.
-- Exploratory data analysis focused on split integrity (see EDA Objectives below).
-- Explicit text preprocessing steps (see below) applied before vectorization.
-- Feature extraction with TF-IDF.
+- Load `datasets/imdb_reviews.tsv` and use the official `ds_part` split without modification. The file values are `train` and `test`. The briefing labels `entrenamiento` and `prueba` do not match the file.
+- Exploratory data analysis focused on split integrity (see EDA Objectives below). EDA uses metadata.
+- Explicit text preprocessing steps (see below) applied before vectorization. Stopword removal uses NLTK's English stopword list, downloaded once in the notebook.
+- Feature extraction with TF-IDF from review text only.
 - Train at least three different models:
   - Logistic Regression with GridSearchCV over a defined parameter grid.
-  - Gradient Boosting with GridSearchCV over a defined parameter grid.
+  - LightGBM with GridSearchCV over a defined parameter grid.
   - One additional model: Multinomial Naive Bayes with default parameters.
-- Evaluate every model on the official test set using accuracy, precision, recall, F1, and confusion matrix.
-- Write a small set of custom reviews and classify them with all trained models.
+- Evaluate every model on the official test set using accuracy, precision, recall, F1, and confusion matrix. The pass mark is F1 of at least 0.85 for the negative class.
+- Write six custom reviews and classify them with all trained models.
 - Compare and explain differences between official test-set results and the custom-review predictions.
 - Draw clear conclusions and findings.
 - Clean, non-duplicated code that executes cell-by-cell in order without errors.
@@ -61,7 +64,7 @@ The following steps must be applied in order to every review text before vectori
 2. Remove HTML tags.
 3. Remove punctuation and non-alphanumeric characters, retaining only letters and spaces.
 4. Collapse consecutive whitespace characters into a single space.
-5. Remove common English stopwords.
+5. Remove English stopwords using NLTK's English stopword list. Download that list once in the notebook.
 
 The resulting cleaned text must be deterministic and must be applied identically to training data, test data, and any custom reviews.
 
@@ -71,10 +74,10 @@ The resulting cleaned text must be deterministic and must be applied identically
   - penalty: ['l2']
   - solver: ['lbfgs']
   - Cross-validation: 3-fold on the training set.
-- Gradient Boosting must be trained with GridSearchCV using the parameter grid:
+- LightGBM must be trained with GridSearchCV using the parameter grid:
   - n_estimators: [100, 200]
   - learning_rate: [0.05, 0.1]
-  - max_depth: [3, 5]
+  - num_leaves: [31, 63]
   - Cross-validation: 3-fold on the training set.
 - Multinomial Naive Bayes must be trained with default parameters.
 - Best parameters from each grid search must be reported.
@@ -89,24 +92,26 @@ The resulting cleaned text must be deterministic and must be applied identically
 - Production monitoring or containerization.
 
 ## Success Criteria
-- The notebook follows the nine-step Order of Work above.
-- F1 score of at least 0.85 on the official test set for at least one model.
-- Three models trained and evaluated: Logistic Regression (grid search), Gradient Boosting (grid search), Multinomial Naive Bayes (defaults).
+- The notebook is `sprint17_sentiment.ipynb` at the repository root and follows the nine-step Order of Work above.
+- F1 score of at least 0.85 on the official test set for the negative class (`sp` = `neg`, `pos` = 0) for at least one model.
+- Three models trained and evaluated: Logistic Regression (grid search), LightGBM (grid search), Multinomial Naive Bayes (defaults).
 - EDA conclusions written for each of the five required checks.
-- Custom reviews written and classified by all three models, with differences versus the test set explained.
+- Six custom reviews written and classified by all three models, with differences versus the test set explained.
 - Code executes without errors in sequential order.
 - Best parameters from both grid searches documented.
 
 ## Dataset
-- File: `imdb_reviews.tsv` located in the project folder.
+- File: `datasets/imdb_reviews.tsv`.
 - Source: Large Movie Review Dataset, Maas et al., ACL 2011.
-- Required columns for modeling: `review`, `pos`, `ds_part`.
-- Official train/test split in `ds_part` must be used without re-splitting.
+- Required columns for modeling: `review`, `pos`, `ds_part`. The classifier uses review text only.
+- Official train/test split in `ds_part` must be used without re-splitting. The file values are `train` and `test`.
+- Keep the two rows with missing `average_rating` and `votes`. Report the missing metadata. Do not drop or impute those rows.
 
 ## Tech Stack
-- Python 3.10 or higher.
+- Python 3.9, as pinned in `environment.yml`.
 - pandas.
 - scikit-learn.
+- lightgbm.
 - nltk for stopword removal.
 - matplotlib and seaborn for the required EDA plots.
 - joblib for model persistence.
