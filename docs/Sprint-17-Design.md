@@ -12,7 +12,7 @@ datasets/imdb_reviews.tsv
     → 2. Data preprocessing (types; identical full-row duplicates only; keep missing-metadata rows; outlier detection & report only)
     → 3. EDA (five split-integrity checks + conclusions; metadata)
     → 4. Text preprocessing for models (explicit steps on review column; NLTK English stopwords downloaded once)
-    → 5. Model training (≥ 3 models; grids for LR and LightGBM; review text only)
+    → 5. Model training (≥ 3 models; grids for LR and LightGBM; review text only; random_state=42; save fitted models under models/ with joblib)
     → 6. Model evaluation (metrics + confusion matrix on official test; F1 on negative class)
     → 7. Custom reviews (six reviews: two positive, two negative, two mixed)
     → 8. Evaluation of custom reviews (compare vs test-set behavior)
@@ -38,7 +38,7 @@ Notebook: `sprint17_sentiment.ipynb` at the repository root.
    Apply the explicit text preprocessing steps (lowercase, remove HTML, remove punctuation/non-alphanumeric, collapse whitespace, remove NLTK English stopwords) to the `review` column. Download the NLTK English stopword list once in the notebook. Must be deterministic and identical for train, test, and custom reviews.
 
 5. **Model training**  
-   Train the three models: Logistic Regression (GridSearchCV), LightGBM (GridSearchCV), Multinomial Naive Bayes (defaults). The classifier uses review text only. Report best parameters from each grid search. Prefer sklearn Pipelines.
+   Train the three models: Logistic Regression (GridSearchCV), LightGBM (GridSearchCV), Multinomial Naive Bayes (defaults). The classifier uses review text only. Every step with randomness, including grid search and LightGBM, uses `random_state=42`. Report best parameters from each grid search. Prefer sklearn Pipelines. Save the three fitted models under `models/` with joblib.
 
 6. **Model evaluation**  
    Evaluate all three models on the official test set. Report accuracy, precision, recall, F1, and confusion matrix for each. Target F1 ≥ 0.85 for the negative class (`sp` = `neg`, `pos` = 0) for at least one model.
@@ -63,6 +63,7 @@ Data contracts describe the expected inputs, outputs, and invariants between maj
 | EDA                          | Preprocessed DataFrame                     | Visualizations + written conclusions for the five checks | Conclusions must address split integrity (no leakage, no systematic bias); EDA uses metadata | Skipping any of the five required checks; drawing conclusions that ignore train/test differences |
 | Text preprocessing for models| Series of raw review strings               | Series of cleaned strings                           | Deterministic; identical steps applied to train, test, and custom reviews; NLTK English stopwords downloaded once | Applying different cleaning to different splits; non-deterministic transformations |
 | Vectorized features          | Cleaned review text (train fit, others transform) | Sparse matrix (TF-IDF)                         | Vectorizer fitted only on training data; classifier uses review text only | Fitting vectorizer on full data or on test/custom reviews (leakage); feeding metadata into the classifier |
+| Model training               | Training features and labels               | Three fitted models (preferably Pipelines)          | Every step with randomness, including grid search and LightGBM, uses `random_state=42`; fitted models saved under `models/` with joblib | Training with a different seed; leaving fitted models unsaved; saving models outside `models/` |
 | Model predictions            | Sparse matrix or fitted Pipeline + text    | Array of 0/1 predictions per model                  | Produced by the three trained models                    | Using a model not trained on the official training split |
 | Custom reviews               | Six hand-written review strings            | Predictions from every trained model                | Same preprocessing + vectorization path as test data    | Training on custom reviews; using a different pipeline |
 | Model evaluation             | Predictions and actual labels per model    | Metrics (accuracy, precision, recall, F1) + confusion matrix | F1 judged on the negative class (`sp` = `neg`, `pos` = 0); evaluated only on official test set | Evaluating on training data as the primary metric; omitting any required metric |
@@ -99,6 +100,8 @@ def train_models(X_train, y_train) -> dict[str, sklearn.base.BaseEstimator]:
     Logistic Regression and LightGBM must use GridSearchCV
     with the parameter grids defined in the Scope.
     Multinomial Naive Bayes uses default parameters.
+    Every step with randomness, including grid search and LightGBM,
+    uses random_state=42.
     Return a dictionary of best fitted models (preferably Pipelines).
     Report best parameters."""
 
@@ -113,15 +116,18 @@ def classify_custom_reviews(models: dict, reviews: list[str]) -> pd.DataFrame:
     Apply the same preprocessing and vectorization path used for the test set.
     Return a DataFrame of predictions for comparison."""
 
-def save_models(models: dict, path: str) -> None:
-    """Serialize the fitted models (or Pipelines) with joblib."""
+def save_models(models: dict, path: str = "models") -> None:
+    """Serialize the three fitted models (or Pipelines) with joblib
+    under models/."""
 ```
 
 ## Preferred Patterns
 - Use scikit-learn `Pipeline` objects so text preprocessing + vectorization + model stay together and are applied consistently.
 - Use `GridSearchCV` for Logistic Regression and LightGBM (report best parameters).
+- Every step with randomness, including grid search and LightGBM, uses `random_state=42`.
 - Keep code sequential and free of duplication so it runs cleanly cell-by-cell in the order defined by the Scope.
 - Fit vectorizers and any other transformers only on the training split.
+- Save the three fitted models under `models/` with joblib.
 - Follow `environment.yml`, including Python 3.9.
 
 ## Data Flow Summary
@@ -129,7 +135,7 @@ def save_models(models: dict, path: str) -> None:
 2. General data preprocessing (types; identical full-row duplicates only; keep and report the two missing-metadata rows; outlier detection & report only)
 3. EDA → five split-integrity checks with written conclusions, using metadata
 4. Explicit text preprocessing on the `review` column, with NLTK English stopwords downloaded once
-5. Split via `ds_part` (`train` / `test`), vectorize review text (fit on train only), train the three models (grids for LR and LightGBM)
+5. Split via `ds_part` (`train` / `test`), vectorize review text (fit on train only), train the three models (grids for LR and LightGBM; `random_state=42` on every step with randomness), save the three fitted models under `models/` with joblib
 6. Evaluate every model on the official test set (accuracy, precision, recall, F1, confusion matrix; target F1 ≥ 0.85 on the negative class)
 7. Write six custom reviews → classify with all models (same preprocessing path)
 8. Compare and explain differences vs. test-set behavior

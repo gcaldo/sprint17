@@ -25,7 +25,7 @@ The notebook must follow this sequence:
    Report the number of outliers found for each column and include a short description of the extreme values.
 3. Exploratory data analysis. Complete the five checks listed under EDA Objectives and write a conclusion for each. EDA uses metadata.
 4. Data preprocessing for models. Apply the explicit text preprocessing steps defined below to the `review` column. Download NLTK's English stopword list once in the notebook.
-5. Model training. Train the three models with the hyperparameter grids specified below. The classifier uses review text only.
+5. Model training. Train the three models with the hyperparameter grids specified below. The classifier uses review text only. Every step with randomness, including grid search and LightGBM, uses `random_state=42`. After training, save the three fitted models under `models/` with joblib.
 6. Model evaluation. Evaluate all three models on the official test set and report accuracy, precision, recall, F1, and confusion matrix for each. F1 is judged on the negative class (`sp` = `neg`, `pos` = 0).
 7. Custom reviews. Write six custom reviews — two clearly positive, two clearly negative, and two mixed — and classify them with all three trained models.
 8. Evaluation of custom reviews. Compare the predictions on the custom reviews against the official test-set results and report findings.
@@ -40,6 +40,8 @@ The notebook must follow this sequence:
   - Logistic Regression with GridSearchCV over a defined parameter grid.
   - LightGBM with GridSearchCV over a defined parameter grid.
   - One additional model: Multinomial Naive Bayes with default parameters.
+- Every step with randomness, including grid search and LightGBM, uses `random_state=42`.
+- Save the three fitted models under `models/` with joblib.
 - Evaluate every model on the official test set using accuracy, precision, recall, F1, and confusion matrix. The pass mark is F1 of at least 0.85 for the negative class.
 - Write six custom reviews and classify them with all trained models.
 - Compare and explain differences between official test-set results and the custom-review predictions.
@@ -81,7 +83,9 @@ The resulting cleaned text must be deterministic and must be applied identically
   - Cross-validation: 3-fold on the training set.
 - Multinomial Naive Bayes must be trained with default parameters.
 - Best parameters from each grid search must be reported.
+- Every step with randomness, including grid search and LightGBM, uses `random_state=42`.
 - All models must be evaluated on the official test set.
+- After training, save the three fitted models under `models/` with joblib.
 
 ## Out of Scope
 - BERT, transformers, or any deep learning approach.
@@ -99,6 +103,8 @@ The resulting cleaned text must be deterministic and must be applied identically
 - Six custom reviews written and classified by all three models, with differences versus the test set explained.
 - Code executes without errors in sequential order.
 - Best parameters from both grid searches documented.
+- Every step with randomness, including grid search and LightGBM, uses `random_state=42`.
+- The three fitted models are saved under `models/` with joblib.
 
 ## Dataset
 - File: `datasets/imdb_reviews.tsv`.
@@ -114,4 +120,4 @@ The resulting cleaned text must be deterministic and must be applied identically
 - lightgbm.
 - nltk for stopword removal.
 - matplotlib and seaborn for the required EDA plots.
-- joblib for model persistence.
+- joblib to save the three fitted models under `models/`.

@@ -54,3 +54,11 @@ Keep the two rows with missing `average_rating` and `votes`. Report the missing 
 ## Custom reviews
 
 Write six custom reviews: two clearly positive, two clearly negative, and two mixed.
+
+## Reproducibility
+
+Every step with randomness, including grid search and LightGBM, uses `random_state=42`.
+
+## Model persistence
+
+Save the three fitted models under `models/` with joblib.
