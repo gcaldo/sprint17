@@ -67,6 +67,13 @@
       "skillPath": "skills/engineering/tdd/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
+    },
+    "to-tickets": {
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "computedHash": "47fd8213fdeb06518742443d9acee53deeded22572a88d8528dfca523234503b",
+      "skillPath": "skills/engineering/to-tickets/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     }
   },
   "version": 2
