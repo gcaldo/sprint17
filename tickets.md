@@ -10,7 +10,7 @@ The `to-tickets` skill is not installed in this repository. This file follows th
 
 - **Blocked by** is the set of tickets that must finish first. A ticket with no blockers can start immediately.
 - **Notebook section** is the recommended notebook structure in `docs/Sprint-17-Design.md`.
-- **Contracts and interfaces** name the data contracts and function interfaces from `docs/Sprint-17-Design.md` that the ticket owns or must honor.
+- **Contracts and interfaces** name the data contracts and function interfaces from `docs/Sprint-17-Design.md` that the ticket owns or consumes. If the design defines no interface for that work, the ticket says so and names the data contract it owns or consumes.
 - **Scope elements** name the matching lines in `docs/Sprint-17-Scope.md` and the settled decisions.
 - **Demo path** is what Aldo can inspect when the ticket is done.
 
@@ -70,8 +70,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 1. Load data
 
 **Contracts and interfaces:**
-- Data contract: Raw load. Input is the path to `datasets/imdb_reviews.tsv`. Output is a DataFrame with at least `review`, `pos`, `ds_part`, plus the other columns present in the file. Official split preserved (`train` / `test`). Shape and dtypes inspected.
-- Interface: `load_imdb_data(path: str = "datasets/imdb_reviews.tsv") -> pd.DataFrame`. Must preserve the official split.
+- Interface owned: `load_imdb_data(path: str = "datasets/imdb_reviews.tsv") -> pd.DataFrame`. Must preserve the official split (`train` / `test`) and return at least `review`, `pos`, and `ds_part`.
+- Interfaces consumed: none. This ticket can start immediately.
+- Data contract owned: Raw load. Input is the path to `datasets/imdb_reviews.tsv`. Output is a DataFrame with at least `review`, `pos`, `ds_part`, plus the other columns present in the file. Official split preserved. Shape and dtypes inspected.
 - Forbidden: re-splitting randomly; dropping required columns without documentation.
 
 **Scope elements:**
@@ -107,7 +108,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 2. Data preprocessing
 
 **Contracts and interfaces:**
-- Data contract: Data preprocessing (general), excluding the outlier report owned by ticket 03. Input is the loaded DataFrame. Output is a DataFrame with types converted and identical full-row duplicates removed. Count of identical full rows reported. The two missing-metadata rows kept and reported.
+- Interface owned: none. `docs/Sprint-17-Design.md` defines no function interface for type conversion, identical full-row removal, or missing-metadata handling.
+- Interfaces consumed: `load_imdb_data` from ticket 01.
+- Data contract owned: Data preprocessing (general), types / identical full-row duplicates / missing-metadata portion. Input is the loaded DataFrame. Output is a DataFrame with types converted and identical full-row duplicates removed. Count of identical full rows reported. The two missing-metadata rows kept and reported.
 - Forbidden: dropping or imputing the two missing `average_rating` / `votes` rows; removing near-duplicates that are not identical full rows; altering `ds_part`.
 
 **Scope elements:**
@@ -137,7 +140,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 2. Data preprocessing
 
 **Contracts and interfaces:**
-- Data contract: Data preprocessing (general), outlier portion. Outliers detected and reported only.
+- Interface owned: none. `docs/Sprint-17-Design.md` defines no function interface for outlier detection or outlier reporting.
+- Interfaces consumed: none of the named design functions. This ticket consumes the preprocessed DataFrame produced under the Data preprocessing (general) contract in ticket 02, which itself consumed `load_imdb_data`.
+- Data contract owned: Data preprocessing (general), outlier portion. Outliers detected and reported only.
 - Forbidden: removing or modifying outliers.
 
 **Scope elements:**
@@ -172,8 +177,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 3. Exploratory data analysis
 
 **Contracts and interfaces:**
-- Data contract: EDA. Input is the preprocessed DataFrame. Output includes a visualization and a written conclusion for this check. EDA uses metadata. Conclusions must address split integrity.
-- Interface: `explore_data` (this check). Produce visualizations and a written conclusion.
+- Interface owned: `explore_data(df: pd.DataFrame) -> None`, check 1 of 5. EDA uses metadata. Produce a visualization and a written conclusion for this check.
+- Interfaces consumed: none of the modeling interfaces. Consumes the preprocessed DataFrame from tickets 02 and 03.
+- Data contract owned: EDA, check 1. Input is the preprocessed DataFrame. Output includes a visualization and a written conclusion. Conclusions must address split integrity.
 - Forbidden: skipping this check; drawing a conclusion that ignores train/test differences.
 
 **Scope elements:**
@@ -206,8 +212,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 3. Exploratory data analysis
 
 **Contracts and interfaces:**
-- Data contract: EDA, check 2.
-- Interface: `explore_data` (this check).
+- Interface owned: `explore_data(df: pd.DataFrame) -> None`, check 2 of 5. EDA uses metadata. Produce a visualization and a written conclusion for this check.
+- Interfaces consumed: none of the modeling interfaces. Consumes the preprocessed DataFrame from tickets 02 and 03.
+- Data contract owned: EDA, check 2. Conclusions must address split integrity.
 - Forbidden: skipping this check; drawing a conclusion that ignores train/test differences.
 
 **Scope elements:**
@@ -236,8 +243,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 3. Exploratory data analysis
 
 **Contracts and interfaces:**
-- Data contract: EDA, check 3.
-- Interface: `explore_data` (this check).
+- Interface owned: `explore_data(df: pd.DataFrame) -> None`, check 3 of 5. EDA uses metadata. Produce a visualization and a written conclusion for this check.
+- Interfaces consumed: none of the modeling interfaces. Consumes the preprocessed DataFrame from tickets 02 and 03.
+- Data contract owned: EDA, check 3. Conclusions must address split integrity.
 - Forbidden: skipping this check; drawing a conclusion that ignores train/test differences.
 
 **Scope elements:**
@@ -268,8 +276,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 3. Exploratory data analysis
 
 **Contracts and interfaces:**
-- Data contract: EDA, check 4.
-- Interface: `explore_data` (this check).
+- Interface owned: `explore_data(df: pd.DataFrame) -> None`, check 4 of 5. EDA uses metadata. Produce a visualization and a written conclusion for this check.
+- Interfaces consumed: none of the modeling interfaces. Consumes the preprocessed DataFrame from tickets 02 and 03.
+- Data contract owned: EDA, check 4. Conclusions must address split integrity.
 - Forbidden: skipping this check; drawing a conclusion that ignores train/test differences.
 
 **Scope elements:**
@@ -298,8 +307,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 3. Exploratory data analysis
 
 **Contracts and interfaces:**
-- Data contract: EDA, check 5. The two missing-metadata rows remain available; this check may omit them from a plot that needs `average_rating`, and must not drop them from the dataset.
-- Interface: `explore_data` (this check).
+- Interface owned: `explore_data(df: pd.DataFrame) -> None`, check 5 of 5. EDA uses metadata. Produce a visualization and a written conclusion for this check.
+- Interfaces consumed: none of the modeling interfaces. Consumes the preprocessed DataFrame from tickets 02 and 03.
+- Data contract owned: EDA, check 5. The two missing-metadata rows remain available; this check may omit them from a plot that needs `average_rating`, and must not drop them from the dataset.
 - Forbidden: skipping this check; dropping or imputing the two missing-metadata rows.
 
 **Scope elements:**
@@ -330,8 +340,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 4. Data preprocessing for models
 
 **Contracts and interfaces:**
-- Data contract: Text preprocessing for models. Input is a series of raw review strings. Output is a series of cleaned strings. Deterministic; identical steps for train, test, and custom reviews; NLTK English stopwords downloaded once.
-- Interface: `clean_text(text: str) -> str`.
+- Interface owned: `clean_text(text: str) -> str`. Applies the explicit preprocessing steps. The NLTK English stopword list is downloaded once. Must be deterministic.
+- Interfaces consumed: none of the modeling interfaces. Reads the `review` column from the preprocessed DataFrame produced after tickets 02 and 03.
+- Data contract owned: Text preprocessing for models. Input is a series of raw review strings. Output is a series of cleaned strings. Deterministic; identical steps for train, test, and custom reviews; NLTK English stopwords downloaded once.
 - Forbidden: applying different cleaning to different splits; non-deterministic transformations.
 
 **Scope elements:**
@@ -364,8 +375,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 5. Model training
 
 **Contracts and interfaces:**
-- Data contract: Vectorized features. Input is cleaned review text (train fit, others transform). Output is a sparse matrix (TF-IDF). Vectorizer fitted only on training data. Classifier uses review text only.
-- Interface: `build_vectorizer() -> TfidfVectorizer`. Must be fitted only on training data.
+- Interface owned: `build_vectorizer() -> sklearn.feature_extraction.text.TfidfVectorizer`. Must be fitted only on training data. Classifier features come from review text only.
+- Interfaces consumed: `clean_text` from ticket 09.
+- Data contract owned: Vectorized features. Input is cleaned review text (train fit, others transform). Output is a sparse matrix (TF-IDF). Vectorizer fitted only on training data. Classifier uses review text only.
 - Forbidden: fitting the vectorizer on full data or on test/custom reviews; feeding metadata into the classifier; re-splitting.
 
 **Scope elements:**
@@ -396,8 +408,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 5. Model training
 
 **Contracts and interfaces:**
-- Data contract: Model training, Logistic Regression portion. Input is training features and labels. Output is a fitted model. Every step with randomness uses `random_state=42`.
-- Interface: `train_models` (Logistic Regression portion). GridSearchCV with the scope grid. Report best parameters.
+- Interface owned: `train_models(X_train, y_train) -> dict[str, sklearn.base.BaseEstimator]`, Logistic Regression portion. GridSearchCV with the scope grid. Report best parameters. `random_state=42`.
+- Interfaces consumed: `build_vectorizer` from ticket 10; `clean_text` from ticket 09, directly or through a Pipeline.
+- Data contract owned: Model training, Logistic Regression portion. Input is training features and labels. Output is a fitted model. Every step with randomness uses `random_state=42`.
 - Forbidden: training with a different seed; feeding metadata into the classifier; hyperparameter search beyond the defined grid.
 
 **Scope elements:**
@@ -431,8 +444,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 5. Model training
 
 **Contracts and interfaces:**
-- Data contract: Model training, LightGBM portion. `random_state=42` on LightGBM and on grid search.
-- Interface: `train_models` (LightGBM portion). GridSearchCV with the LightGBM grid. Report best parameters.
+- Interface owned: `train_models(X_train, y_train) -> dict[str, sklearn.base.BaseEstimator]`, LightGBM portion. GridSearchCV with the LightGBM grid. Report best parameters. `random_state=42` on LightGBM and on grid search.
+- Interfaces consumed: `build_vectorizer` from ticket 10; `clean_text` from ticket 09, directly or through a Pipeline.
+- Data contract owned: Model training, LightGBM portion.
 - Forbidden: training with a different seed; a grid other than the settled LightGBM grid; feeding metadata into the classifier.
 
 **Scope elements:**
@@ -463,8 +477,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 5. Model training
 
 **Contracts and interfaces:**
-- Data contract: Model training, Multinomial Naive Bayes portion.
-- Interface: `train_models` (Multinomial Naive Bayes portion). Default parameters.
+- Interface owned: `train_models(X_train, y_train) -> dict[str, sklearn.base.BaseEstimator]`, Multinomial Naive Bayes portion. Default parameters.
+- Interfaces consumed: `build_vectorizer` from ticket 10; `clean_text` from ticket 09, directly or through a Pipeline.
+- Data contract owned: Model training, Multinomial Naive Bayes portion.
 - Forbidden: feeding metadata into the classifier; training on the test split or on custom reviews.
 
 **Scope elements:**
@@ -495,8 +510,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 5. Model training
 
 **Contracts and interfaces:**
-- Data contract: Model training persistence. Fitted models saved under `models/` with joblib.
-- Interface: `save_models(models: dict, path: str = "models") -> None`.
+- Interface owned: `save_models(models: dict, path: str = "models") -> None`. Serialize the three fitted models or Pipelines with joblib under `models/`.
+- Interfaces consumed: `train_models` from tickets 11, 12, and 13.
+- Data contract owned: Model training, persistence portion. Fitted models saved under `models/` with joblib.
 - Forbidden: leaving fitted models unsaved; saving models outside `models/`.
 
 **Scope elements:**
@@ -525,8 +541,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 6. Model evaluation
 
 **Contracts and interfaces:**
-- Data contract: Model evaluation and Model predictions, Logistic Regression. Predictions from the model trained on the official training split. Metrics on the official test set. F1 on the negative class (`sp` = `neg`, `pos` = 0).
-- Interface: `evaluate_model(model, X_test, y_test) -> dict` returning accuracy, precision, recall, f1, and confusion matrix. F1 for the negative class. Compatible with the course-provided `evaluate_model()` signature. Called only on the official test set for primary results.
+- Interface owned: `evaluate_model(model, X_test, y_test) -> dict` for Logistic Regression. Returns accuracy, precision, recall, f1, and confusion matrix. F1 for the negative class (`sp` = `neg`, `pos` = 0). Compatible with the course-provided `evaluate_model()` signature. Called only on the official test set for primary results.
+- Interfaces consumed: `train_models` from ticket 11; `build_vectorizer` from ticket 10; `clean_text` from ticket 09 when the model is not a Pipeline that already includes cleaning.
+- Data contracts owned: Model predictions and Model evaluation, Logistic Regression. Predictions from the model trained on the official training split. Metrics on the official test set.
 - Forbidden: evaluating on training data as the primary metric; omitting any required metric; using a model not trained on the official training split.
 
 **Scope elements:**
@@ -559,8 +576,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 6. Model evaluation
 
 **Contracts and interfaces:**
-- Data contract: Model evaluation and Model predictions, LightGBM.
-- Interface: `evaluate_model` for the LightGBM model. Same metric set and negative-class F1 rule as ticket 15.
+- Interface owned: `evaluate_model(model, X_test, y_test) -> dict` for LightGBM. Same metric set and negative-class F1 rule as ticket 15. Called only on the official test set for primary results.
+- Interfaces consumed: `train_models` from ticket 12; `build_vectorizer` from ticket 10; `clean_text` from ticket 09 when the model is not a Pipeline that already includes cleaning.
+- Data contracts owned: Model predictions and Model evaluation, LightGBM.
 - Forbidden: evaluating on training data as the primary metric; omitting any required metric.
 
 **Scope elements:**
@@ -591,8 +609,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 6. Model evaluation
 
 **Contracts and interfaces:**
-- Data contract: Model evaluation and Model predictions, Multinomial Naive Bayes.
-- Interface: `evaluate_model` for the Naive Bayes model. Same metric set and negative-class F1 rule as ticket 15.
+- Interface owned: `evaluate_model(model, X_test, y_test) -> dict` for Multinomial Naive Bayes. Same metric set and negative-class F1 rule as ticket 15. Called only on the official test set for primary results.
+- Interfaces consumed: `train_models` from ticket 13; `build_vectorizer` from ticket 10; `clean_text` from ticket 09 when the model is not a Pipeline that already includes cleaning.
+- Data contracts owned: Model predictions and Model evaluation, Multinomial Naive Bayes.
 - Forbidden: evaluating on training data as the primary metric; omitting any required metric.
 
 **Scope elements:**
@@ -623,8 +642,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 7. Custom reviews
 
 **Contracts and interfaces:**
-- Data contract: Custom reviews. Input is six hand-written review strings. Output is predictions from every trained model. Same preprocessing + vectorization path as test data.
-- Interface: `classify_custom_reviews(models: dict, reviews: list[str]) -> pd.DataFrame`.
+- Interface owned: `classify_custom_reviews(models: dict, reviews: list[str]) -> pd.DataFrame`. Classify the six hand-written reviews with every model. Apply the same preprocessing and vectorization path used for the test set.
+- Interfaces consumed: `clean_text` from ticket 09; `build_vectorizer` from ticket 10; `train_models` from tickets 11, 12, and 13.
+- Data contracts owned: Custom reviews, and Model predictions for those six reviews. Input is six hand-written review strings. Output is predictions from every trained model.
 - Forbidden: training on custom reviews; using a different pipeline.
 
 **Scope elements:**
@@ -653,8 +673,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 8. Evaluation of custom reviews
 
 **Contracts and interfaces:**
-- Uses the Model evaluation outputs from tickets 15–17 and the Custom reviews predictions from ticket 18.
-- No new training or vectorizer fit.
+- Interface owned: none. `docs/Sprint-17-Design.md` defines no function interface for comparing custom-review predictions with official test-set results.
+- Interfaces consumed: `evaluate_model` from tickets 15, 16, and 17; `classify_custom_reviews` from ticket 18.
+- Data contract owned: none new. This ticket consumes the Model evaluation contract outputs from tickets 15–17 and the Custom reviews contract outputs from ticket 18. No new training or vectorizer fit.
 
 **Scope elements:**
 - Order of Work step 8: compare the predictions on the custom reviews against the official test-set results and report findings.
@@ -678,8 +699,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** 9. Conclusions
 
 **Contracts and interfaces:**
-- Consumes EDA conclusions from tickets 04–08, official test-set metrics from tickets 15–17, and the custom-review comparison from ticket 19.
-- No new model training.
+- Interface owned: none. `docs/Sprint-17-Design.md` defines no function interface for writing conclusions.
+- Interfaces consumed: `explore_data` from tickets 04–08; `evaluate_model` from tickets 15–17; `classify_custom_reviews` from ticket 18, through the comparison in ticket 19.
+- Data contract owned: none new. This ticket consumes the EDA contract outputs from tickets 04–08, the Model evaluation contract outputs from tickets 15–17, and the Custom reviews comparison from ticket 19. No new model training.
 
 **Scope elements:**
 - Order of Work step 9: state the final findings, including which model achieved the highest F1 on the negative class and any observations about split integrity or model behavior.
@@ -706,8 +728,10 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 **Notebook section:** Whole notebook (Order of Work 1–9)
 
 **Contracts and interfaces:**
+- Interface owned: none. `docs/Sprint-17-Design.md` defines no function interface for the sequential notebook run.
+- Interfaces consumed: all eight design interfaces, in Order of Work sequence: `load_imdb_data` (01), `explore_data` (04–08), `clean_text` (09), `build_vectorizer` (10), `train_models` (11–13), `save_models` (14), `evaluate_model` (15–17), `classify_custom_reviews` (18). Tickets 02, 03, 19, and 20 have no design interface; this run still executes their notebook sections.
+- Data contract owned: none new. This ticket confirms that every data contract still holds after a fresh-kernel sequential run: Raw load; Data preprocessing (general); EDA; Text preprocessing for models; Vectorized features; Model training; Model predictions; Custom reviews; Model evaluation.
 - Preferred pattern: keep code sequential and free of duplication so it runs cleanly cell-by-cell in the order defined by the Scope.
-- Honors every data contract and interface once the earlier tickets have landed.
 - Forbidden: cells that depend on later cells; duplicated cleaning or evaluation logic that can drift.
 
 **Scope elements:**
@@ -766,8 +790,9 @@ Work the frontier: any ticket whose blockers are done. Tickets 04–08 can run i
 | Tech stack: `environment.yml`, Python 3.9, pandas, scikit-learn, lightgbm, nltk, matplotlib, seaborn, joblib | 01, 03, 04–08, 09, 10, 11–17, 14, 21 |
 | Reproducibility: `random_state=42` on every step with randomness | 11, 12, 13, 21 |
 | Out of scope recorded as constraints, not work tickets: BERT/transformers/deep learning; multi-class; aspect-based sentiment; web app/API/deployment; extra hyperparameter search; monitoring/containerization | Settled constraints; 11 |
-| Design interfaces: `load_imdb_data`, `explore_data`, `clean_text`, `build_vectorizer`, `train_models`, `evaluate_model`, `classify_custom_reviews`, `save_models` | 01, 04–08, 09, 10, 11–13, 15–17, 18, 14 |
-| Design data contracts: Raw load through Model evaluation | 01–03, 04–08, 09, 10, 11–14, 15–18 |
+| Design interfaces: `load_imdb_data`, `explore_data`, `clean_text`, `build_vectorizer`, `train_models`, `evaluate_model`, `classify_custom_reviews`, `save_models` | owned by 01, 04–08, 09, 10, 11–13, 14, 15–17, 18; consumed where later tickets call them |
+| No design interface defined: tickets state that explicitly and name the contract they own or consume | 02, 03, 19, 20, 21 |
+| Design data contracts: Raw load through Model evaluation | 01–03, 04–08, 09, 10, 11–14, 15–18; consumed by 19–21 |
 
 ## Scope review
 
@@ -820,6 +845,20 @@ Findings:
 
 Result: full written scope is covered. Review stopped after this round.
 
-**Review rounds:** 3
+### Round 4 — interface assignment on every ticket, then Scope and Design re-read
+
+Checked every ticket's Contracts and interfaces section against `docs/Sprint-17-Design.md`, then re-read `docs/Sprint-17-Scope.md` and the Design notebook structure, data contracts, and key interfaces.
+
+Findings:
+
+1. **Gap:** Tickets 02, 03, 19, and 20 had a Contracts and interfaces section but did not name an interface or say that none is assigned. Ticket 21 named neither an owned interface nor the interfaces it consumes. Those five tickets now state that the design defines no interface for that work, name the interfaces they consume, and name the data contract they own or consume.
+2. **Gap:** Tickets that already named an interface did not consistently say which interfaces they consume. Tickets 01 and 04–18 now name the owned interface and the consumed interfaces.
+3. **Consistency:** Ticket 07's `explore_data` line now states that EDA uses metadata, matching the other EDA tickets.
+4. **Scope re-read:** Order of Work 1–9, five EDA checks, five preprocessing steps, three model grids, full metrics, six custom reviews, comparison, conclusions, sequential run, official split, missing-metadata rule, identical full-row rule, `random_state=42`, and joblib saves remain owned by the same tickets as in Round 3.
+5. **Design re-read:** All eight key interfaces have an owning ticket. The nine data contracts remain owned by tickets 01–18. Tickets 19–21 consume those outputs. No ticket lacks a notebook section or a scope element.
+
+Result: interface-assignment gaps were fixed. Full written scope is still covered.
+
+**Review rounds:** 4
 
 **Uncovered scope elements:** none.
