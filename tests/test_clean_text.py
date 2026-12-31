@@ -25,6 +25,20 @@ class CleanTextTests(unittest.TestCase):
             "bad plot slow",
         )
 
+    def test_clean_text_keeps_accented_letters(self):
+        self.assertEqual(
+            self.clean_text("Café résumé naïve"),
+            "café résumé naïve",
+        )
+
+    def test_clean_text_keeps_words_inside_non_tag_angle_brackets(self):
+        self.assertEqual(
+            self.clean_text(
+                '<sp?) classic "Romeo & Juliet". Guess I\'ll have to rent that next. >'
+            ),
+            "sp classic romeo juliet guess rent next",
+        )
+
     def test_clean_text_returns_the_same_result_when_called_twice(self):
         text = "The Movie is GREAT! <br /> I loved it."
         first = self.clean_text(text)
