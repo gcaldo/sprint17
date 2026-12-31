@@ -151,6 +151,15 @@ def clean_text_from_notebook():
     return clean_text
 
 
+def evaluate_model_from_notebook():
+    evaluate_model = execute_notebook()["namespace"].get("evaluate_model")
+    if evaluate_model is None:
+        raise AttributeError(
+            "sprint17_sentiment.ipynb does not define evaluate_model"
+        )
+    return evaluate_model
+
+
 def training_functions_from_notebook():
     namespace = execute_notebook()["namespace"]
     missing = [
