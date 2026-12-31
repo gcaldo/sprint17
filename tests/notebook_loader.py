@@ -160,6 +160,17 @@ def evaluate_model_from_notebook():
     return evaluate_model
 
 
+def classify_custom_reviews_from_notebook():
+    classify_custom_reviews = execute_notebook()["namespace"].get(
+        "classify_custom_reviews"
+    )
+    if classify_custom_reviews is None:
+        raise AttributeError(
+            "sprint17_sentiment.ipynb does not define classify_custom_reviews"
+        )
+    return classify_custom_reviews
+
+
 def training_functions_from_notebook():
     namespace = execute_notebook()["namespace"]
     missing = [
