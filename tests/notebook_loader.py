@@ -28,12 +28,32 @@ def read_notebook():
         return json.load(handle)
 
 
+def _is_eda_heading(cell):
+    return cell.get("cell_type") == "markdown" and cell_source(cell).startswith(
+        "## 3. Exploratory data analysis"
+    )
+
+
+def _is_later_heading(cell):
+    source = cell_source(cell)
+    return (
+        cell.get("cell_type") == "markdown"
+        and source.startswith("## ")
+        and not source.startswith("## 3. Exploratory data analysis")
+    )
+
+
 def execute_notebook():
     """Run notebook code cells and capture printed and displayed output."""
     notebook = read_notebook()
     namespace = {"__name__": "__notebook__"}
     stdout = io.StringIO()
     displayed = []
+    eda_chunks = []
+    in_eda = False
+    eda_figures_before = 0
+    eda_figures_after = 0
+    pyplot = None
 
     def displayhook(value):
         if value is None:
@@ -48,29 +68,47 @@ def execute_notebook():
         import matplotlib
 
         matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        pyplot = plt
+        plt.close("all")
     except ImportError:
         pass
     try:
         with redirect_stdout(stdout):
             for cell in notebook["cells"]:
+                if _is_eda_heading(cell):
+                    in_eda = True
+                    if pyplot is not None:
+                        eda_figures_before = len(pyplot.get_fignums())
+                elif in_eda and _is_later_heading(cell):
+                    in_eda = False
                 if cell.get("cell_type") != "code":
                     continue
                 source = cell_source(cell)
-                module = ast.parse(source)
-                if module.body and isinstance(module.body[-1], ast.Expr):
-                    last = module.body.pop()
-                    exec(compile(module, str(NOTEBOOK_PATH), "exec"), namespace)
-                    value = eval(
-                        compile(
-                            ast.Expression(last.value),
-                            str(NOTEBOOK_PATH),
-                            "eval",
-                        ),
-                        namespace,
-                    )
-                    displayhook(value)
-                else:
-                    exec(compile(source, str(NOTEBOOK_PATH), "exec"), namespace)
+                cell_stdout = io.StringIO()
+                with redirect_stdout(cell_stdout):
+                    module = ast.parse(source)
+                    if module.body and isinstance(module.body[-1], ast.Expr):
+                        last = module.body.pop()
+                        exec(compile(module, str(NOTEBOOK_PATH), "exec"), namespace)
+                        value = eval(
+                            compile(
+                                ast.Expression(last.value),
+                                str(NOTEBOOK_PATH),
+                                "eval",
+                            ),
+                            namespace,
+                        )
+                        displayhook(value)
+                    else:
+                        exec(compile(source, str(NOTEBOOK_PATH), "exec"), namespace)
+                printed = cell_stdout.getvalue()
+                stdout.write(printed)
+                if in_eda:
+                    eda_chunks.append(printed)
+                    if pyplot is not None:
+                        eda_figures_after = len(pyplot.get_fignums())
     finally:
         sys.displayhook = previous_hook
         os.chdir(previous_cwd)
@@ -81,6 +119,8 @@ def execute_notebook():
         "notebook": notebook,
         "namespace": namespace,
         "outputs": captured + "\n" + shown,
+        "eda_outputs": "\n".join(eda_chunks),
+        "eda_figure_count": eda_figures_after - eda_figures_before,
     }
 
 
