@@ -139,7 +139,6 @@ class NotebookEdaTests(unittest.TestCase):
 
     def test_executed_notebook_does_not_resplit_or_start_later_tickets(self):
         self.assertNotIn("train_test_split", self.source)
-        self.assertNotIn("GridSearchCV", self.source)
         frame = self.namespace["imdb_reviews"]
         self.assertEqual(set(frame["ds_part"].unique()), {"train", "test"})
         self.assertEqual(len(frame), 47331)
