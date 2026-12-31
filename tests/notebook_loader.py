@@ -45,6 +45,12 @@ def execute_notebook():
     os.chdir(REPO_ROOT)
     sys.displayhook = displayhook
     try:
+        import matplotlib
+
+        matplotlib.use("Agg")
+    except ImportError:
+        pass
+    try:
         with redirect_stdout(stdout):
             for cell in notebook["cells"]:
                 if cell.get("cell_type") != "code":
