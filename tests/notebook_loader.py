@@ -48,6 +48,9 @@ def execute_notebook():
         import matplotlib
 
         matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        plt.close("all")
     except ImportError:
         pass
     try:
