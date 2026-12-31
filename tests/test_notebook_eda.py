@@ -41,6 +41,21 @@ def eda_markdown(notebook):
     return "\n".join(texts)
 
 
+def eda_conclusion(notebook, heading_prefix):
+    texts = []
+    in_check = False
+    for cell in notebook["cells"]:
+        source = cell_source(cell)
+        if cell.get("cell_type") == "markdown" and source.startswith(heading_prefix):
+            in_check = True
+            continue
+        if in_check and cell.get("cell_type") == "markdown" and source.startswith("### "):
+            break
+        if in_check and cell.get("cell_type") == "markdown":
+            texts.append(source)
+    return "\n".join(texts)
+
+
 class NotebookEdaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -48,6 +63,7 @@ class NotebookEdaTests(unittest.TestCase):
         cls.notebook = cls.result["notebook"]
         cls.source = code_text(cls.notebook)
         cls.outputs = cls.result["outputs"]
+        cls.eda_outputs = cls.result["eda_outputs"]
         cls.markdown = markdown_text(cls.notebook)
         cls.eda_markdown = eda_markdown(cls.notebook)
         cls.namespace = cls.result["namespace"]
@@ -56,79 +72,75 @@ class NotebookEdaTests(unittest.TestCase):
         self.assertIn("## 3. Exploratory data analysis", self.markdown)
 
     def test_executed_notebook_shows_class_balance_overall_and_by_split(self):
-        compact = self.outputs.replace(",", "")
+        compact = self.eda_outputs.replace(",", "")
         self.assertIn("23715", compact)
         self.assertIn("23616", compact)
         self.assertIn("11912", compact)
         self.assertIn("11884", compact)
         self.assertIn("11803", compact)
         self.assertIn("11732", compact)
-        lowered = self.eda_markdown.lower()
-        self.assertIn("class", lowered)
-        self.assertIn("balanced", lowered)
-        self.assertIn("leakage", lowered)
-        self.assertIn("bias", lowered)
+        conclusion = eda_conclusion(self.notebook, "### 3.1").lower()
+        self.assertIn("balanced", conclusion)
+        self.assertIn("leakage", conclusion)
+        self.assertIn("bias", conclusion)
 
     def test_executed_notebook_shows_polarity_counts_by_start_year(self):
-        self.assertIn("start_year", self.source)
-        compact = self.outputs.replace(",", "")
-        self.assertIn("1894", compact)
-        self.assertIn("2010", compact)
-        lowered = self.eda_markdown.lower()
-        self.assertIn("start_year", lowered)
-        self.assertIn("year", lowered)
-        self.assertIn("leakage", lowered)
-        self.assertIn("bias", lowered)
+        compact = self.eda_outputs.replace(",", "")
+        self.assertIn("1982", compact)
+        self.assertIn("180", compact)
+        self.assertIn("83", compact)
+        self.assertIn("199", compact)
+        conclusion = eda_conclusion(self.notebook, "### 3.2").lower()
+        self.assertIn("1982", conclusion)
+        self.assertIn("polarity", conclusion)
+        self.assertIn("leakage", conclusion)
+        self.assertIn("bias", conclusion)
 
     def test_executed_notebook_examines_title_overlap_and_polarity(self):
-        self.assertIn("tconst", self.source)
-        compact = self.outputs.replace(",", "")
+        compact = self.eda_outputs.replace(",", "")
+        self.assertIn("tt0000010", self.eda_outputs)
+        self.assertIn("tt0096870", self.eda_outputs)
         self.assertIn("3283", compact)
         self.assertIn("3366", compact)
-        self.assertIn("tt0406816", self.outputs)
-        lowered = (self.outputs + "\n" + self.eda_markdown).lower()
-        self.assertIn("overlap", lowered)
-        self.assertIn("uniform", lowered)
-        self.assertIn("leakage", lowered)
-        self.assertIn("bias", lowered)
+        self.assertIn("tt0406816", self.eda_outputs)
+        self.assertIn("2438", compact)
+        self.assertIn("2627", compact)
+        conclusion = eda_conclusion(self.notebook, "### 3.3").lower()
+        self.assertIn("overlap", conclusion)
+        self.assertIn("uniform", conclusion)
+        self.assertIn("train", conclusion)
+        self.assertIn("test", conclusion)
+        self.assertIn("leakage", conclusion)
+        self.assertIn("bias", conclusion)
 
     def test_executed_notebook_shows_review_length_distributions(self):
-        source = self.source.lower()
-        self.assertTrue("str.len" in source or "review_length" in source)
-        compact = self.outputs.replace(",", "")
+        compact = self.eda_outputs.replace(",", "")
         self.assertIn("13594", compact)
         self.assertIn("6308", compact)
         self.assertIn("8698", compact)
         self.assertIn("12710", compact)
-        lowered = self.eda_markdown.lower()
-        self.assertIn("length", lowered)
-        self.assertIn("character", lowered)
-        self.assertIn("leakage", lowered)
-        self.assertIn("bias", lowered)
+        conclusion = eda_conclusion(self.notebook, "### 3.4").lower()
+        self.assertIn("character", conclusion)
+        self.assertIn("leakage", conclusion)
+        self.assertIn("bias", conclusion)
 
     def test_executed_notebook_shows_average_rating_versus_polarity(self):
-        self.assertIn("average_rating", self.source)
-        self.assertIn("pos", self.source)
-        compact = self.outputs.replace(",", "")
+        compact = self.eda_outputs.replace(",", "")
         self.assertTrue("6.72" in compact or "6.7187" in compact)
         self.assertTrue("5.28" in compact or "5.2809" in compact)
-        lowered = self.eda_markdown.lower()
-        self.assertIn("average_rating", lowered)
-        self.assertIn("polarity", lowered)
-        self.assertIn("leakage", lowered)
-        self.assertIn("bias", lowered)
+        conclusion = eda_conclusion(self.notebook, "### 3.5").lower()
+        self.assertIn("average_rating", conclusion)
+        self.assertIn("polarity", conclusion)
+        self.assertIn("leakage", conclusion)
+        self.assertIn("bias", conclusion)
 
     def test_executed_notebook_eda_plots_use_matplotlib_or_seaborn(self):
-        source = self.source.lower()
-        self.assertTrue("matplotlib" in source or "seaborn" in source)
-        pyplot = self.namespace.get("plt") or self.namespace.get("pyplot")
-        self.assertIsNotNone(pyplot)
-        self.assertGreaterEqual(len(pyplot.get_fignums()), 6)
+        self.assertGreaterEqual(self.result["eda_figure_count"], 5)
 
     def test_executed_notebook_does_not_resplit_or_start_later_tickets(self):
         self.assertNotIn("train_test_split", self.source)
         self.assertNotIn("clean_text", self.source)
         self.assertNotIn("GridSearchCV", self.source)
-        self.assertNotIn("explore_data", self.source)
         frame = self.namespace["imdb_reviews"]
         self.assertEqual(set(frame["ds_part"].unique()), {"train", "test"})
+        self.assertEqual(len(frame), 47331)

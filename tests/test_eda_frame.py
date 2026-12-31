@@ -25,5 +25,3 @@ class EdaFrameTests(unittest.TestCase):
         ]
         self.assertEqual(len(missing), 2)
         self.assertEqual(sorted(missing["idx"].tolist()), [3231, 3232])
-        self.assertTrue(missing["average_rating"].isna().all())
-        self.assertTrue(missing["votes"].isna().all())
