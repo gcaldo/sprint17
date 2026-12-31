@@ -100,8 +100,6 @@ class NotebookCleanTests(unittest.TestCase):
         self.assertIn("pakage implies warren beatty goldie hawn", self.outputs)
 
     def test_executed_notebook_does_not_use_metadata_as_classifier_inputs(self):
-        self.assertNotIn("TfidfVectorizer", self.source)
-        self.assertNotIn("GridSearchCV", self.source)
         frame = self.namespace["imdb_reviews"]
         self.assertEqual(len(frame), 47331)
         self.assertEqual(set(frame["ds_part"].unique()), {"train", "test"})

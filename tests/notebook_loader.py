@@ -10,6 +10,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK_PATH = REPO_ROOT / "sprint17_sentiment.ipynb"
+_EXECUTED_NOTEBOOK = None
+_EXECUTED_NOTEBOOK_MTIME = None
 
 
 def cell_source(cell):
@@ -45,6 +47,10 @@ def _is_later_heading(cell):
 
 def execute_notebook():
     """Run notebook code cells and capture printed and displayed output."""
+    global _EXECUTED_NOTEBOOK, _EXECUTED_NOTEBOOK_MTIME
+    mtime = NOTEBOOK_PATH.stat().st_mtime
+    if _EXECUTED_NOTEBOOK is not None and _EXECUTED_NOTEBOOK_MTIME == mtime:
+        return _EXECUTED_NOTEBOOK
     notebook = read_notebook()
     namespace = {"__name__": "__notebook__"}
     stdout = io.StringIO()
@@ -115,13 +121,16 @@ def execute_notebook():
 
     captured = stdout.getvalue()
     shown = "\n".join(displayed)
-    return {
+    result = {
         "notebook": notebook,
         "namespace": namespace,
         "outputs": captured + "\n" + shown,
         "eda_outputs": "\n".join(eda_chunks),
         "eda_figure_count": eda_figures_after - eda_figures_before,
     }
+    _EXECUTED_NOTEBOOK = result
+    _EXECUTED_NOTEBOOK_MTIME = mtime
+    return result
 
 
 def load_imdb_data_from_notebook():
@@ -140,3 +149,21 @@ def clean_text_from_notebook():
             "sprint17_sentiment.ipynb does not define clean_text"
         )
     return clean_text
+
+
+def training_functions_from_notebook():
+    namespace = execute_notebook()["namespace"]
+    missing = [
+        name
+        for name in ("build_vectorizer", "train_models", "save_models")
+        if namespace.get(name) is None
+    ]
+    if missing:
+        raise AttributeError(
+            "sprint17_sentiment.ipynb does not define %s" % ", ".join(missing)
+        )
+    return (
+        namespace["build_vectorizer"],
+        namespace["train_models"],
+        namespace["save_models"],
+    )
