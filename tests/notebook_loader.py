@@ -131,3 +131,12 @@ def load_imdb_data_from_notebook():
             "sprint17_sentiment.ipynb does not define load_imdb_data"
         )
     return load_imdb_data
+
+
+def clean_text_from_notebook():
+    clean_text = execute_notebook()["namespace"].get("clean_text")
+    if clean_text is None:
+        raise AttributeError(
+            "sprint17_sentiment.ipynb does not define clean_text"
+        )
+    return clean_text
